@@ -57,7 +57,13 @@ This repo includes `render.yaml` to provision a web service and a Postgres datab
 The server creates/migrates the required tables automatically on startup (`users`, `teams`, `team_members`, `tasks`, `task_updates`, including team/assignment columns).
 
 ## Notes
-- **Data preservation:** with `DATABASE_URL` configured, tasks are stored in Postgres and preserved across deploys/restarts.
+- **Data preservation:** while the Render Postgres instance is active and `DATABASE_URL` is configured, tasks are stored in Postgres and preserved across deploys/restarts. Free database expiration is separate from deploys and can suspend the database.
 - Without `DATABASE_URL`, the server falls back to `server/data.json` (local/dev use; not durable on Render).
 - The production server serves the `dist/` frontend and the `/api/*` backend from the same service.
 - `server/data.json` is ignored by git. An empty example is in `server/data.example.json`.
+
+### Recovering an expired Render database
+
+If Render marks `todo-db` as expired or suspended, the app cannot access its Postgres data until the database is made available again. The Render dashboard may offer an upgrade to a paid compute plan to resume it; follow the current dashboard instructions and confirm the database is ready before relying on the app. The dashboard warning shown for this instance said its data would be deleted in 13 days unless upgraded, so treat any expiration notice as time-sensitive and check Render for the current deadline and options.
+
+The local `server/data.json` fallback is not an automatic backup or restore source for the Render database.
