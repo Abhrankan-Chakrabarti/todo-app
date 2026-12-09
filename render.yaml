@@ -1,7 +1,3 @@
-databases:
-  - name: todo-db
-    plan: free
-
 services:
   - type: web
     name: todo-app
@@ -12,9 +8,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: todo-db
-          property: connectionString
+        sync: false
       - key: DATABASE_SSL
         value: "true"
       - key: JWT_SECRET
