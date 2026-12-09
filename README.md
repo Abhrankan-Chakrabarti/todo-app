@@ -64,6 +64,12 @@ The server creates/migrates the required tables automatically on startup (`users
 
 ### Recovering an expired Render database
 
-If Render marks `todo-db` as expired or suspended, the app cannot access its Postgres data until the database is made available again. The Render dashboard may offer an upgrade to a paid compute plan to resume it; follow the current dashboard instructions and confirm the database is ready before relying on the app. The dashboard warning shown for this instance said its data would be deleted in 13 days unless upgraded, so treat any expiration notice as time-sensitive and check Render for the current deadline and options.
+If Render marks `todo-db` as expired or suspended, the app cannot access its Postgres data until the database is made available again. Check the dashboard for the current deadline and available actions; the warning for this instance said its data would be deleted in 13 days unless upgraded. Treat expiration notices as time-sensitive.
+
+Choose a recovery path:
+
+1. **Upgrade the existing Render database to retain its data.** Use the database's Plan settings in Render and follow the current upgrade instructions before the deletion deadline. After upgrading, update `plan: free` in `render.yaml` to the corresponding paid plan value so future Blueprint syncs match the dashboard configuration. Confirm the database is ready before relying on the app.
+2. **Move to a different PostgreSQL provider.** Create a database with a provider whose current plan and retention terms meet your needs. Update `render.yaml` by removing the top-level `databases:` entry and the `fromDatabase:` mapping for `DATABASE_URL`, then set `DATABASE_URL` directly in the `todo-app` service's Render environment. This starts with a new database; it does not migrate data from the suspended instance. Review the provider's current pricing, limits, and retention policy before choosing a plan.
+3. **Recreate a free Render database.** Delete the expired database and re-sync the Blueprint to provision a new one. This is a fresh database and does not restore the old data; confirm the current free-plan limits and expiration policy in Render.
 
 The local `server/data.json` fallback is not an automatic backup or restore source for the Render database.
